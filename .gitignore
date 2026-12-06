@@ -1,0 +1,13 @@
+# secrets
+.env
+# downloaded / generated data
+data/
+outputs/
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store

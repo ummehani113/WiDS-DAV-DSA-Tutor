@@ -1,0 +1,10 @@
+# Week 1
+numpy>=1.24
+openai>=1.40            # client for any OpenAI-compatible LLM API (Groq, Gemini, Ollama, ...)
+python-dotenv>=1.0      # reads your keys from the .env file
+sentence-transformers>=3.0   # embedding models (installs PyTorch; CPU is fine)
+rank-bm25>=0.2.2        # only for the Task 2 Level 3 comparison
+tqdm>=4.66
+pytest>=7.4
+
+# Later weeks will add packages here; re-run `pip install -r setup/requirements.txt` each week.
