@@ -1,8 +1,8 @@
-# Week 1: Give the Bot a Memory 🧠
+# Week 1: Give the Bot a Memory 
 
 Welcome! This week we build the tutor's **knowledge base**: the part that looks things up in trusted notes before answering.
 
-## 🎯 The idea in one picture
+## The idea in one picture
 
 Think of an **open-book exam**.
 
@@ -25,7 +25,7 @@ A plain LLM is the first student. This week we turn it into the second one. The 
          Use Bellman-Ford instead [S1]."
 ```
 
-## 🎯 By the end of this week you can explain, in your own words:
+## By the end of this week you can explain, in your own words:
 
 1. What an LLM does (next-token prediction) and **why it hallucinates**
 2. How your code talks to an LLM through an **API**
@@ -37,7 +37,7 @@ A plain LLM is the first student. This week we turn it into the second one. The 
 
 New words? Every one of them is in the **[glossary](../glossary.md)**.
 
-## 🧭 What this week is NOT
+## What this week is NOT
 
 - ❌ Training or fine-tuning any model (we *use* models this week)
 - ❌ Running students' code (that's Week 2)
@@ -46,7 +46,7 @@ New words? Every one of them is in the **[glossary](../glossary.md)**.
 
 ---
 
-## 📅 Suggested pace (7 days, ~2–3 hours/day)
+## Suggested pace (7 days, ~2–3 hours/day)
 
 | Day | Read / watch | Build |
 |---|---|---|
@@ -63,7 +63,7 @@ Fall behind? That's fine: finish **Levels 1–2** of every task first, then come
 
 ---
 
-## 📚 Resources
+## Resources
 
 > **How to use these:** 🟢 if a topic is new to you, start there. 🟡 is for everyone. 🔴 is optional, for when you want the full picture. **Don't try to read everything.** Pick what you need.
 
@@ -102,7 +102,7 @@ Fall behind? That's fine: finish **Levels 1–2** of every task first, then come
 
 ---
 
-## 🛠️ Tasks
+## Tasks
 
 This week's work is building, not answering questions. Each task builds one piece of the knowledge base, and each one goes **Level 1 (basics) → Level 2 (core) → Level 3 (advanced)**.
 
@@ -127,7 +127,7 @@ At the start, every test fails with `NotImplementedError`. That's expected: each
 
 ---
 
-## ✅ Done when
+## Done when
 
 **Everyone (Levels 1–2):**
 - [ ] `python setup/verify_setup.py --llm` passes
@@ -146,7 +146,7 @@ At the start, every test fails with `NotImplementedError`. That's expected: each
 - [ ] MRR in your table + failure analysis grouped into categories
 - [ ] "Not in my notes" test: questions the corpus can't answer
 
-## 📤 What to submit
+## What to submit
 
 1. **Pull request** to the main repo with **only** your file `benchmark/concept_set/<your-github-username>.jsonl` (see [Task 4](tasks/task4_benchmark_and_eval.md)).
 2. **The link to your fork**, with your code and `reports/week1.md` pushed, sent to your mentor.
@@ -158,7 +158,7 @@ Be ready to talk about:
 - One time the plain LLM was wrong (or vague) and RAG fixed it, or didn't.
 - What still feels fuzzy?
 
-## 🆘 Common issues
+## Common issues
 
 **"Every test fails with NotImplementedError."** Expected at the start. Fill in the TODOs.
 
@@ -170,7 +170,7 @@ Be ready to talk about:
 
 **"I want to do more."** Do every Level 3 item, then try the ⭐ ideas at the end of each task.
 
-## ⏭️ Looking ahead
+## Looking ahead
 
 In **Week 2** the tutor gets hands: it will **run code**. You'll build a safe sandbox and a *stress tester* that automatically finds the smallest input where a student's solution gives the wrong answer. "Your code fails on `[3, 1, 3]`" beats "check your edge cases" every time.
 
