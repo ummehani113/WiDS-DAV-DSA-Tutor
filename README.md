@@ -1,4 +1,4 @@
-# Build Your Own DSA Tutor 🤖📚
+# Build Your Own DSA Tutor 🤖
 
 **WiDS (Winter in Data Science) · Advanced Track**
 
@@ -11,7 +11,7 @@ We start from the basics, so you don't need any AI background. Every task goes s
 
 ---
 
-## 🧩 What we're building
+## What we're building
 
 A student asks a doubt. The tutor picks the right tool, uses it, and replies like a good teaching assistant would.
 
@@ -35,7 +35,7 @@ A student asks a doubt. The tutor picks the right tool, uses it, and replies lik
           A grounded, honest, helpful answer
 ```
 
-## 🗓️ Roadmap
+## Roadmap
 
 Each week you build one **layer** of the tutor, so instead of assignments you get **tasks**: small, testable pieces of a real system.
 
@@ -46,15 +46,15 @@ Each week you build one **layer** of the tutor, so instead of assignments you ge
 | Week 3 *(coming soon)* | **Agent + teaching**: a think → act loop, hint ladder, answer-leak guard | Tool use, agents, controlling LLM behaviour |
 | Week 4 *(coming soon)* | **Putting it together**: full evaluation, experiments, demo app, report | Experiment design, ablations, honest reporting |
 
-## 🚦 How to use this repo
+## How to use this repo
 
 1. **Fork** this repo (button at the top right on GitHub), then clone *your fork*.
 2. Do the **[setup](setup/setup_guide.md)** once.
 3. Every week, open `weekN/README.md`. It has:
-   - 🎯 the goal of the week, in plain words
-   - 📚 resources at three levels (see below)
-   - 🛠️ tasks, each going Level 1 → Level 2 → Level 3
-   - ✅ a "Done when" checklist
+   -  the goal of the week, in plain words
+   -  resources at three levels (see below)
+   -  tasks, each going Level 1 → Level 2 → Level 3
+   -  a "Done when" checklist
 4. Fill in the `TODO`s in the `tutor/` folder. Check your work with `pytest`.
 5. Write your weekly report in `reports/weekN.md` (template in each week's folder).
 
@@ -76,7 +76,7 @@ Each week you build one **layer** of the tutor, so instead of assignments you ge
 
 Stuck on a word? Check the **[glossary](glossary.md)**. Every term we use is explained there in plain language.
 
-## 📁 Repo layout
+## Repo layout
 
 ```
 ├── README.md              ← you are here
@@ -93,10 +93,5 @@ Stuck on a word? Check the **[glossary](glossary.md)**. Every term we use is exp
 ├── week1/                 ← week 1 guide, resources and tasks
 └── reports/               ← your weekly reports go here
 ```
-
-## 🙏 Credits
-
-- Knowledge-base text: [CP-Algorithms](https://cp-algorithms.com), licensed [CC BY-SA 4.0](https://github.com/cp-algorithms/cp-algorithms/blob/main/LICENSE). We download it with a script; it is not copied into this repo.
-- Repo format inspired by previous SOC/WiDS projects.
 
 **Ready? → [Setup](setup/setup_guide.md) → [Week 1](week1/README.md)**
