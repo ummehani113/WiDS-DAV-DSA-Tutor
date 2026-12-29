@@ -186,10 +186,28 @@ def check_syntax(code: str, language: str = "python") -> list[SyntaxIssue]:
         Return one SyntaxIssue per "error:" line, with the line number and the text after
         "error: ". Ignore "warning:" and "note:" lines.
     """
+    if language=="cpp":
+        code_obj= subprocess.run(["g++", "-std=c++17", "-fsyntax-only", "-x", "c++", "-"], input=code, capture_output=True, text=True)
+        if code_obj.stderr:
+            syntaxlt=[]
+            synlt= code_obj.stderr.splitlines()
+            for i in synlt:
+                if i.startswith("<stdin>"):
+                    parts= i.split(":", 4)
+                    if len(parts)>=5 and parts[3].strip()=="error":
+                        syntaxlt.append(SyntaxIssue(int(parts[1]), parts[4].strip()))
+            return syntaxlt
+            
+        else:
+            return []
+                             
+    try:
+        compile(code, "main.py", "exec")
+    except SyntaxError as code_obj:
+        return [SyntaxIssue(code_obj.lineno, code_obj.msg)] 
+    
+    return []
     # TODO (Task 1)
-    raise NotImplementedError("Task 1: check_syntax")
-
-
 # ----------------------------------------------------------------------------
 # You write: classify
 # ----------------------------------------------------------------------------
@@ -208,8 +226,21 @@ def classify(returncode: int | None, stderr: str, timed_out: bool) -> str:
     On Linux and macOS, a program killed by signal S gets returncode -S.
     Use hasattr(signal, "SIGXFSZ") before using a signal name: Windows doesn't have them.
     """
-    # TODO (Task 1)
-    raise NotImplementedError("Task 1: classify")
+    if timed_out == True:
+        return "TLE"
+    if returncode == 0:
+        return "OK"
+    if "MemoryError" in stderr:
+        return "MLE"
+    if ("File too large" in stderr) or (hasattr(signal, "SIGXFSZ") and returncode == -signal.SIGXFSZ):
+        return "OLE"
+    
+    if hasattr(signal, "SIGXCPU") and returncode == -signal.SIGXCPU:
+        return "TLE"
+    if hasattr(signal, "SIGKILL") and returncode == -signal.SIGKILL:
+        return "MLE"
+    return "RE"
+    
 
 
 # ----------------------------------------------------------------------------
@@ -235,8 +266,43 @@ def run_code(code: str, language: str = "python", input_text: str = "", time_lim
       3. rc, out, err, timed_out, seconds = _run_with_limits(cmd, input_text, folder, ...)
       4. Return RunResult(classify(rc, err, timed_out), out, err[-4000:], rc, seconds)
     """
+    with tempfile.TemporaryDirectory() as folder:
+       
+       if language== "python":
+           ch = check_syntax(code, language)
+           stderr=[] 
+           if ch!= []:
+               verdict="CE"
+               stderr= "\n".join("line "+str(i.line)+": "+i.message for i in ch)
+               returncode = None
+               seconds = 0.0
+               stdout=""
+               return RunResult(verdict, stdout, stderr, returncode, seconds)
+           else:
+               os.makedirs(folder, exist_ok=True)
+               with open(os.path.join(folder, "main.py"), "w", encoding="utf-8") as f:
+                   f.write(code)
+               with open(os.path.join(folder, "guard.py"), "w", encoding="utf-8") as f:
+                   f.write(GUARD) 
+               cmd = [sys.executable, "-I", "guard.py", "main.py"]
+       else:
+           exe, messages = compile_cpp(code, folder)
+           if exe is None: 
+               verdict= "CE"
+               stderr= messages
+               return RunResult(verdict, "", stderr, None, 0.0)
+           else:
+               cmd=[exe]
+           memory_mb= None
+       rc, out, err, timed_out, seconds = _run_with_limits(cmd, input_text, folder, time_limit, memory_mb, output_mb)
+       return RunResult(classify(rc, err, timed_out), out, err[-4000:], rc, seconds)
+
+           
+       
+           
+           
     # TODO (Task 1)
-    raise NotImplementedError("Task 1: run_code")
+    
 
 
 def run_python(code: str, stdin: str = "", time_limit: float = 2.0, memory_mb: int = 256,

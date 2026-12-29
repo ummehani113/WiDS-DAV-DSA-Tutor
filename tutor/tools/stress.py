@@ -93,7 +93,12 @@ def stress_test(code: str, language: str, brute: str, gen, n_tests: int = MAX_TE
       5. If cex is not None: set cex.tests_run = t + 1 and return it.
     If every test passes, return None. (That is evidence the code is right, not proof.)
     """
+    rng = random.Random(seed)
+    start = time.perf_counter()
+    for t in range(n_tests):
+        
     # TODO (Task 3)
+                    
     raise NotImplementedError("Task 3: stress_test")
 
 

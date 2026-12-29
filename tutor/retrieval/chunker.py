@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass, field, asdict
 
 # Sections that are just link lists / noise and should not become chunks
-NOISE_HEADINGS = ("practice problems", "problems", "other sources", "references", "related articles")
+NOISE_HEADINGS = ("practice problems", "problems", "other sources", "references", "related articles", "practise problems")
 
 
 @dataclass
@@ -71,7 +71,16 @@ def chunk_fixed_size(text: str, size: int = 1000, overlap: int = 100) -> list[st
     # TODO (Task 1, Level 1)
     # Hint: step = size - overlap. Loop `start` over range(0, len(text), step) and take
     #       text[start:start + size]. Stop once a piece reaches the end of the text.
-    raise NotImplementedError("Task 1 Level 1: chunk_fixed_size")
+    words=[]
+    step = size - overlap
+    s=int(len(text)/size)
+  
+    for i in range(0, len(text), step):
+      if i!=len(text)-1:
+        words.append(text[i:size+i])
+      
+    return words if len(words)>=s else []
+    
 
 
 # ----------------------------------------------------------------------------
@@ -92,6 +101,44 @@ def split_into_sections(markdown: str) -> list[tuple[str, str]]:
       are dropped.
     - Bodies are stripped of leading/trailing whitespace; sections with an empty body are dropped.
     """
+    sections= [("Introduction",[])]
+    current_h2=""
+    in_code= False
+    skipping = False
+    
+    for line in markdown.splitlines():      
+      if line.strip()[0:3]=="```":
+        in_code=not in_code
+        sections[-1][1].append(line)
+        continue
+      elif not in_code: 
+        if line.strip()[0:2]=="# ":
+         continue
+        if line.strip()[0:3]=="## ": 
+          heading=line.strip()[3:].strip()
+          skipping=is_noise_heading(heading)
+          if not skipping:
+            sections.append((heading,[]))       
+          else:         
+            sections.append(("__noise__",[]))
+          current_h2=heading
+          continue
+        if line.strip()[0:4]=="### ":
+          heading=line.strip()[4:].strip()
+          if is_noise_heading(heading):
+            sections.append(("__noise__",[]))
+          elif skipping:
+            sections.append(("__noise__",[]))   
+          else:
+            sections.append((current_h2 + " > " + heading,[]))
+          continue
+      sections[-1][1].append(line)
+    result=[]
+    for path, lines in sections:
+      body="\n".join(lines).strip()
+      if path!="__noise__" and body:
+        result.append((path, body))
+    return result
     # TODO (Task 1, Level 2)
     # Suggested plan:
     #   sections = [("Introduction", [])]   # list of (path, list_of_lines)
@@ -104,7 +151,8 @@ def split_into_sections(markdown: str) -> list[tuple[str, str]]:
     #             (append a marker like ("__noise__", []) for noise so its lines go nowhere useful)
     #       - otherwise append the line to the LAST section's list of lines
     #   finally join each section's lines with "\n", strip, and keep non-noise, non-empty ones.
-    raise NotImplementedError("Task 1 Level 2: split_into_sections")
+    
+     
 
 
 # ----------------------------------------------------------------------------

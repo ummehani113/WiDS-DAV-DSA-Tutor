@@ -14,8 +14,16 @@ def hit_at_k(retrieved_docs: list[str], gold_docs: list[str], k: int) -> bool:
     """True if ANY of the first k retrieved docs is one of the gold (correct) docs.
     retrieved_docs is in rank order and may contain the same doc several times
     (several chunks from one article)."""
+    """
+    ANY= set(retrieved_docs[:k])
+    for i in ANY:
+        if i in gold_docs:
+            return True
+    return False
+    """
+    return any(d in gold_docs for d in retrieved_docs[:k])
     # TODO (Task 4, Level 1)   One line is enough. Hint: any(...)
-    raise NotImplementedError("Task 4 Level 1: hit_at_k")
+    
 
 
 # ----------------------------------------------------------------------------
@@ -24,8 +32,21 @@ def hit_at_k(retrieved_docs: list[str], gold_docs: list[str], k: int) -> bool:
 def recall_at_k(retrieved_docs: list[str], gold_docs: list[str], k: int) -> float:
     """Fraction of the gold docs that appear somewhere in the first k retrieved docs.
     gold = [A, B], top-k contains A only -> 0.5.  Empty gold list -> 0.0."""
+    retr= set(retrieved_docs[:k])
+    gd= set(gold_docs)
+    
+    if gd:
+        
+        c=0
+        for i in gd:
+            
+            if i in retr:
+             c+=1
+        return float(c/len(gd))
+    return 0.0
+    
     # TODO (Task 4, Level 2)   Hint: turn gold_docs and retrieved_docs[:k] into sets.
-    raise NotImplementedError("Task 4 Level 2: recall_at_k")
+    
 
 
 # ----------------------------------------------------------------------------
