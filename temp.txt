@@ -1,0 +1,6 @@
+ques1: What's the time complexity of two-sided selection sort?
+ques2: what is the worst-case time complexity for traversing a binary tree from one point to another on it?
+q3: What's the time complexity of binary search?
+q4: Lyndon factorization
+q5: Does DSU with only path compression (no union by rank) run in O(α(n)) per operation?
+q6: What is the time complexity of building a heap from n elements?

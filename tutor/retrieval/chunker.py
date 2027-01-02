@@ -68,10 +68,21 @@ def chunk_fixed_size(text: str, size: int = 1000, overlap: int = 100) -> list[st
 
     chunk_fixed_size("abcdefghij", size=4, overlap=1) -> ["abcd", "defg", "ghij"]
     """
-    # TODO (Task 1, Level 1)
-    # Hint: step = size - overlap. Loop `start` over range(0, len(text), step) and take
-    #       text[start:start + size]. Stop once a piece reaches the end of the text.
-    raise NotImplementedError("Task 1 Level 1: chunk_fixed_size")
+    
+    if not text:
+        return []
+    if size <= 0:
+        raise ValueError("size must be positive")
+    if overlap < 0 or overlap >= size:
+        raise ValueError("overlap must satisfy 0 <= overlap < size")
+
+    step = size - overlap
+    chunks: list[str] = []
+    for start in range(0, len(text), step):
+        chunks.append(text[start : start + size])
+        if start + size >= len(text):
+            break
+    return chunks
 
 
 # ----------------------------------------------------------------------------
@@ -92,20 +103,60 @@ def split_into_sections(markdown: str) -> list[tuple[str, str]]:
       are dropped.
     - Bodies are stripped of leading/trailing whitespace; sections with an empty body are dropped.
     """
-    # TODO (Task 1, Level 2)
-    # Suggested plan:
-    #   sections = [("Introduction", [])]   # list of (path, list_of_lines)
-    #   current_h2 = ""; in_code = False; skipping = False
-    #   for line in markdown.splitlines():
-    #       - if the line starts with ``` (after .strip()), flip in_code
-    #       - outside code, skip the '# ' title line
-    #       - outside code, a line starting with '## ' or '### ' starts a new section:
-    #             work out its path, decide if it is noise, append (path, []) to sections
-    #             (append a marker like ("__noise__", []) for noise so its lines go nowhere useful)
-    #       - otherwise append the line to the LAST section's list of lines
-    #   finally join each section's lines with "\n", strip, and keep non-noise, non-empty ones.
-    raise NotImplementedError("Task 1 Level 2: split_into_sections")
+    
+    sections: list[tuple[str, list[str]]] = [("Introduction", [])]
+    current_h2 = ""
+    in_code = False
+    skipping = False
 
+    for line in markdown.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            in_code = not in_code
+            if not skipping:
+                sections[-1][1].append(line)
+            continue
+
+        if in_code:
+            if not skipping:
+                sections[-1][1].append(line)
+            continue
+
+        if line.startswith("# "):
+            continue
+
+        if line.startswith("## "):
+            heading = line[3:].strip()
+            current_h2 = heading
+            if is_noise_heading(heading):
+                skipping = True
+                sections.append(("__noise__", []))
+            else:
+                skipping = False
+                sections.append((heading, []))
+            continue
+
+        if line.startswith("### "):
+            heading = line[4:].strip()
+            if skipping or is_noise_heading(heading):
+                skipping = True
+                sections.append(("__noise__", []))
+            else:
+                path = f"{current_h2} > {heading}" if current_h2 else heading
+                sections.append((path, []))
+            continue
+
+        if not skipping:
+            sections[-1][1].append(line)
+
+    result: list[tuple[str, str]] = []
+    for path, lines in sections:
+        if path == "__noise__":
+            continue
+        body = "\n".join(lines).strip()
+        if body:
+            result.append((path, body))
+    return result
 
 # ----------------------------------------------------------------------------
 # Level 3

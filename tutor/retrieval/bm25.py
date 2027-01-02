@@ -32,15 +32,15 @@ def tokenize(text: str) -> list[str]:
     - drop tokens that are in STOPWORDS
     tokenize("What is the Fenwick tree? O(log n)!") -> ["fenwick", "tree", "o", "log", "n"]
     """
-    # TODO (Task 2, Level 1)
-    # Hint: re.findall(r"[a-z0-9]+", text.lower()) gives you the words. Then filter out STOPWORDS.
-    raise NotImplementedError("Task 2 Level 1: tokenize")
+
+    tokens = re.findall(r"[a-z0-9]+", text.lower())
+    return [token for token in tokens if token not in STOPWORDS]
 
 
 def overlap_score(query_tokens: list[str], doc_tokens: list[str]) -> int:
     """The simplest possible search score: how many DISTINCT query words appear in the doc."""
-    # TODO (Task 2, Level 1)   Hint: Python sets.
-    raise NotImplementedError("Task 2 Level 1: overlap_score")
+    
+    return len(set(query_tokens) & set(doc_tokens))
 
 
 # ----------------------------------------------------------------------------
@@ -70,35 +70,56 @@ class BM25:
 
     def fit(self, docs_tokens: list[list[str]]) -> "BM25":
         """Precompute everything that does not depend on the query."""
-        # TODO (Task 2, Level 2) Compute and store on self:
-        #   self.N         number of documents
-        #   self.doc_lens  numpy array with the length (in tokens) of every document
-        #   self.avgdl     average document length
-        #   self.tfs       list of Counter objects, one per document (collections.Counter(tokens))
-        #   self.df        dict: token -> number of documents containing it (count each doc once!)
-        #   self.idf       dict: token -> self._idf(df)
-        # then `return self` so you can write BM25().fit(docs).
-        raise NotImplementedError("Task 2 Level 2: BM25.fit")
+
+        self.N = len(docs_tokens)
+        self.doc_lens = np.array([len(doc) for doc in docs_tokens], dtype=float)
+        self.avgdl = float(self.doc_lens.mean()) if self.N > 0 else 0.0
+        self.tfs = [Counter(doc) for doc in docs_tokens]
+
+        df_counts: Counter[str] = Counter()
+        for tf in self.tfs:
+            df_counts.update(tf.keys())  # counts each document once per token
+
+        self.df = dict(df_counts)
+        self.idf = {token: self._idf(df) for token, df in self.df.items()}
+        return self
 
     def _idf(self, df: int) -> float:
-        # TODO (Task 2, Level 2): rule 1, the idf formula from the class docstring. Use math.log.
-        raise NotImplementedError("Task 2 Level 2: BM25._idf")
+        return math.log((self.N - df + 0.5) / (df + 0.5) + 1.0)
 
     def score(self, query_tokens: list[str]) -> np.ndarray:
         """Return an array of length N with the BM25 score of every document."""
-        # TODO (Task 2, Level 2)
-        # scores = np.zeros(self.N)
-        # for every token t in the query (skip tokens with no idf, they appear in no document):
-        #     for every document i: add  idf(t) * tf * (k1 + 1) / (tf + k1 * (1 - b + b * len_i / avgdl))
-        # Start with plain Python loops. Level 3 asks you to make it faster with numpy.
-        raise NotImplementedError("Task 2 Level 2: BM25.score")
+        scores = np.zeros(self.N, dtype=float)
+        if self.N == 0 or self.avgdl == 0.0:
+            return scores
+
+        k1 = self.k1
+        b = self.b
+
+        for token in query_tokens:
+            idf = self.idf.get(token)
+            if idf is None:
+                continue
+
+            for i in range(self.N):
+                tf = self.tfs[i].get(token, 0)
+                if tf == 0:
+                    continue
+                len_i = self.doc_lens[i]
+                denom = tf + k1 * (1.0 - b + b * (len_i / self.avgdl))
+                scores[i] += idf * (tf * (k1 + 1.0)) / denom
+
+        return scores
 
     def top_k(self, query_tokens: list[str], k: int = 5) -> list[tuple[int, float]]:
         """Indices and scores of the k best documents, best first (ties: lower index first)."""
-        # TODO (Task 2, Level 2)
-        # Hint: scores = self.score(query_tokens); sort the indices by score, highest first;
-        #       for equal scores the smaller index comes first.
-        raise NotImplementedError("Task 2 Level 2: BM25.top_k")
+        scores = self.score(query_tokens)
+        if k <= 0 or self.N == 0:
+            return []
+
+        # Primary sort: -score (descending); secondary sort: index (ascending)
+        ranked_indices = sorted(range(self.N), key=lambda i: (-float(scores[i]), i))
+        return [(i, float(scores[i])) for i in ranked_indices[:k]]    
 
 
 # ----------------------------------------------------------------------------

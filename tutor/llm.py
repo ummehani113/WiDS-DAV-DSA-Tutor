@@ -42,8 +42,30 @@ def chat(messages: list[dict], model: str | None = None, temperature: float = 0.
     model = model or config.LLM_MODEL
     if not model:
         raise RuntimeError("LLM_MODEL is not set in your .env")
-    raise NotImplementedError("Task 0: implement chat()")
+    
+    client = get_client()
+    tries = retries
+    while retries:
+        try:
+            st = time.time()
+            response = client.chat.completions.create(
+                model = model,
+                messages = messages,
+                temperature = temperature,
+                max_tokens = max_tokens,
+                reasoning_effort = "low"
+            )
+            end = time.time()
+            print(end-st)
+            text = response.choices[0].message.content
 
+            return text if text is not None else ""
+        except:
+            time.sleep(5 * 2 **(tries - retries))
+        
+        retries -= 1
+    else:
+        raise Exception(f"I tried {tries} times bro")
 
 def ask(question: str, system: str = "You are a helpful tutor for data structures and algorithms.") -> str:
     """Convenience: one question in, one answer out."""
